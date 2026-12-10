@@ -1,18 +1,45 @@
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&family=Playfair:ital,opsz,wght@0,5..1200,300..900;1,5..1200,300..900&display=swap');
-
 @import "tailwindcss";
 
-
 @theme {
-  --color-primary: #2563EB;
-  --color-secondary: #Ffbf24;
+  --font-sans: "Outfit", sans-serif;
+  --font-playfair: "Playfair", serif;
+  --color-primary: #2563eb;
+  --color-secondary: #fbbf24;
+  --color-brand-dark: #0f172a;
 }
 
-*{
-  font-family: 'Outfit';
-  
+:root {
+  font-family: "Outfit", sans-serif;
+  color: #0f172a;
+  background: #f8fafc;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
 }
 
-.font-playfair{
-  font-family: playfair !important;
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.font-playfair {
+  font-family: "Playfair", serif;
 }
