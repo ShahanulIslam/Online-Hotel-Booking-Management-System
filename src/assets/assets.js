@@ -23,6 +23,7 @@ import badgeIcon from './badgeIcon.svg'
 import menuIcon from './menuIcon.svg'
 import closeMenu from './closeMenu.svg'
 import guestsIcon from './guestsIcon.svg'
+import heroImage from './heroImage.png'
 import roomImg1 from './roomImg1.png'
 import roomImg2 from './roomImg2.png'
 import roomImg3 from './roomImg3.png'
@@ -65,6 +66,7 @@ export const assets = {
     menuIcon,
     closeMenu,
     guestsIcon,
+    heroImage,
     regImage,
     addIcon,
     dashboardIcon,
