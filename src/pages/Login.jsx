@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { assets } from '../assets/assets.js'
 import { useAuth } from '../context/AuthContext.jsx'
 
@@ -17,6 +17,7 @@ function getApiError(error) {
 
 export default function Login() {
   const navigate = useNavigate()
+  const location = useLocation()
   const { login, isAuthenticated, user } = useAuth()
   const [form, setForm] = useState({ email: '', password: '' })
   const [fieldErrors, setFieldErrors] = useState({})
@@ -25,9 +26,10 @@ export default function Login() {
 
   useEffect(() => {
     if (isAuthenticated) {
-      navigate(user?.role === 'owner' ? '/owner' : '/dashboard', { replace: true })
+      const from = location.state?.from?.pathname
+      navigate(user?.role === 'owner' ? '/owner' : (from || '/dashboard'), { replace: true })
     }
-  }, [isAuthenticated, navigate, user?.role])
+  }, [isAuthenticated, location.state, navigate, user?.role])
 
   function handleChange(event) {
     const { name, value } = event.target
@@ -60,7 +62,8 @@ export default function Login() {
         password: form.password,
       })
       toast.success('Welcome back!')
-      navigate(loggedInUser.role === 'owner' ? '/owner' : '/dashboard', { replace: true })
+      const from = location.state?.from?.pathname
+      navigate(loggedInUser.role === 'owner' ? '/owner' : (from || '/dashboard'), { replace: true })
     } catch (error) {
       const parsedError = getApiError(error)
       const detailsByField = parsedError.details.reduce((result, detail) => {
