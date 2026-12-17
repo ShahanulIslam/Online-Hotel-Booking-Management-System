@@ -887,6 +887,33 @@ The same confirmed-booking rule is used by room date searches. A pending booking
 }
 ```
 
+### List owner hotels
+
+- **Method:** `GET`
+- **URL:** `/api/owner/hotels`
+- **Auth:** Yes — owner
+- **Request body:** None
+
+- **Success — 200:**
+
+```json
+{
+  "success": true,
+  "data": {
+    "hotels": [
+      {
+        "id": 1,
+        "owner_id": 2,
+        "name": "Seaside Hotel",
+        "address": "12 Ocean Road",
+        "city": "Mumbai",
+        "description": "A comfortable hotel near the beach"
+      }
+    ]
+  }
+}
+```
+
 ### Create hotel
 
 - **Method:** `POST`
@@ -1038,6 +1065,60 @@ All fields are optional on update, but at least one field must be supplied.
   "error": {
     "code": "FORBIDDEN",
     "message": "Owner role required",
+    "details": []
+  }
+}
+```
+
+### Get owner booking details
+
+- **Method:** `GET`
+- **URL:** `/api/owner/bookings/:id`
+- **Auth:** Yes — owner of the booking's room hotel
+- **Request body:** None
+
+- **Success — 200:**
+
+```json
+{
+  "success": true,
+  "data": {
+    "booking": {
+      "id": 10,
+      "user_id": 3,
+      "room_id": 1,
+      "check_in": "2026-06-10",
+      "check_out": "2026-06-13",
+      "total_price": 10500,
+      "status": "pending",
+      "created_at": "2026-01-10T09:30:00.000Z",
+      "customer": {
+        "id": 3,
+        "name": "Student User",
+        "email": "student@example.com"
+      },
+      "room": {
+        "id": 1,
+        "name": "Ocean View Room",
+        "hotel": {
+          "id": 1,
+          "name": "Seaside Hotel",
+          "city": "Mumbai"
+        }
+      }
+    }
+  }
+}
+```
+
+- **Errors — 403/404:**
+
+```json
+{
+  "success": false,
+  "error": {
+    "code": "FORBIDDEN",
+    "message": "You do not own this booking",
     "details": []
   }
 }
