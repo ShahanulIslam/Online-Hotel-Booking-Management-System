@@ -62,6 +62,9 @@ const pool = {
       return [hotels.slice(offset, offset + limit)]
     }
     if (statement.startsWith('SELECT id, owner_id, name, address, city, description FROM hotels')) {
+      if (statement.includes('WHERE owner_id = ?')) {
+        return [hotels.filter((hotel) => hotel.owner_id === Number(params[0]))]
+      }
       return [hotels.filter((hotel) => hotel.id === Number(params[0]))]
     }
     if (statement.startsWith('INSERT INTO hotels')) {
@@ -169,6 +172,15 @@ test('lists public hotels with the documented pagination shape', async () => {
     total: 2,
     total_pages: 2,
   })
+})
+
+test('lists only hotels belonging to the authenticated owner', async () => {
+  const response = await request('/api/owner/hotels', {
+    headers: { authorization: `Bearer ${token('owner', 7)}` },
+  })
+
+  assert.equal(response.status, 200)
+  assert.deepEqual(response.body.data.hotels.map((hotel) => hotel.id), [1])
 })
 
 test('lists public rooms with nested hotel data and availability filters', async () => {

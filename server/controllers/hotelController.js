@@ -8,6 +8,25 @@ function getPagination(query) {
 }
 
 export function createHotelController(pool) {
+  async function listMine(req, res, next) {
+    try {
+      const [rows] = await pool.execute(
+        `SELECT id, owner_id, name, address, city, description
+         FROM hotels
+         WHERE owner_id = ?
+         ORDER BY created_at DESC, id DESC`,
+        [req.user.id],
+      )
+
+      res.status(200).json({
+        success: true,
+        data: { hotels: rows.map(formatHotel) },
+      })
+    } catch (error) {
+      next(error)
+    }
+  }
+
   async function listPublic(req, res, next) {
     try {
       const { page, limit, offset } = getPagination(req.query)
@@ -147,5 +166,5 @@ export function createHotelController(pool) {
     }
   }
 
-  return { listPublic, getPublicById, create, update }
+  return { listPublic, getPublicById, listMine, create, update }
 }

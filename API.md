@@ -887,6 +887,33 @@ The same confirmed-booking rule is used by room date searches. A pending booking
 }
 ```
 
+### List owner hotels
+
+- **Method:** `GET`
+- **URL:** `/api/owner/hotels`
+- **Auth:** Yes — owner
+- **Request body:** None
+
+- **Success — 200:**
+
+```json
+{
+  "success": true,
+  "data": {
+    "hotels": [
+      {
+        "id": 1,
+        "owner_id": 2,
+        "name": "Seaside Hotel",
+        "address": "12 Ocean Road",
+        "city": "Mumbai",
+        "description": "A comfortable hotel near the beach"
+      }
+    ]
+  }
+}
+```
+
 ### Create hotel
 
 - **Method:** `POST`
@@ -1043,6 +1070,60 @@ All fields are optional on update, but at least one field must be supplied.
 }
 ```
 
+### Get owner booking details
+
+- **Method:** `GET`
+- **URL:** `/api/owner/bookings/:id`
+- **Auth:** Yes — owner of the booking's room hotel
+- **Request body:** None
+
+- **Success — 200:**
+
+```json
+{
+  "success": true,
+  "data": {
+    "booking": {
+      "id": 10,
+      "user_id": 3,
+      "room_id": 1,
+      "check_in": "2026-06-10",
+      "check_out": "2026-06-13",
+      "total_price": 10500,
+      "status": "pending",
+      "created_at": "2026-01-10T09:30:00.000Z",
+      "customer": {
+        "id": 3,
+        "name": "Student User",
+        "email": "student@example.com"
+      },
+      "room": {
+        "id": 1,
+        "name": "Ocean View Room",
+        "hotel": {
+          "id": 1,
+          "name": "Seaside Hotel",
+          "city": "Mumbai"
+        }
+      }
+    }
+  }
+}
+```
+
+- **Errors — 403/404:**
+
+```json
+{
+  "success": false,
+  "error": {
+    "code": "FORBIDDEN",
+    "message": "You do not own this booking",
+    "details": []
+  }
+}
+```
+
 ### Confirm booking
 
 - **Method:** `PATCH`
@@ -1175,6 +1256,84 @@ Rejecting a booking changes its status to `cancelled`; `rejected` is not a separ
   }
 }
 ```
+
+## Admin dashboard
+
+Admin accounts are created by promoting an existing account directly in MySQL.
+Public registration cannot create admin accounts.
+
+### Admin statistics
+
+- **Method:** `GET`
+- **URL:** `/api/admin/stats`
+- **Auth:** Yes — admin
+
+- **Success — 200:**
+
+```json
+{
+  "success": true,
+  "data": {
+    "stats": {
+      "total_bookings": 25,
+      "pending_bookings": 4,
+      "confirmed_bookings": 15,
+      "cancelled_bookings": 6,
+      "confirmed_revenue": 125000
+    }
+  }
+}
+```
+
+### List all bookings
+
+- **Method:** `GET`
+- **URL:** `/api/admin/bookings`
+- **Auth:** Yes — admin
+- **Query parameters:** `status=all|pending|confirmed|cancelled`
+
+- **Success — 200:**
+
+```json
+{
+  "success": true,
+  "data": {
+    "bookings": [
+      {
+        "id": 10,
+        "user_id": 3,
+        "room_id": 1,
+        "check_in": "2026-06-10",
+        "check_out": "2026-06-13",
+        "total_price": 10500,
+        "status": "pending",
+        "created_at": "2026-01-10T09:30:00.000Z",
+        "customer": {
+          "id": 3,
+          "name": "Student User",
+          "email": "student@example.com"
+        },
+        "room": {
+          "id": 1,
+          "name": "Ocean View Room",
+          "hotel": {
+            "id": 1,
+            "name": "Seaside Hotel",
+            "city": "Mumbai"
+          }
+        }
+      }
+    ]
+  }
+}
+```
+
+### Get booking details
+
+- **Method:** `GET`
+- **URL:** `/api/admin/bookings/:id`
+- **Auth:** Yes — admin
+- **Success — 200:** Returns one booking using the same shape as the list endpoint.
 
 ## Health check
 

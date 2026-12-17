@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { FiMenu, FiX } from 'react-icons/fi'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
-import {assets} from "../assets/assets";
 
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false)
@@ -16,7 +15,11 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
-  const dashboardPath = user?.role === 'owner' ? '/owner' : '/dashboard'
+  const dashboardPath = user?.role === 'owner'
+    ? '/owner'
+    : user?.role === 'admin'
+      ? '/admin'
+      : '/dashboard'
   const navLinks = [
     { label: 'Home', to: '/' },
     { label: 'Rooms', to: '/rooms' },

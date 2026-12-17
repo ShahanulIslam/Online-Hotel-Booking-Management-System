@@ -9,11 +9,14 @@ CREATE TABLE IF NOT EXISTS users (
   name VARCHAR(120) NOT NULL,
   email VARCHAR(254) NOT NULL,
   password_hash VARCHAR(255) NOT NULL,
-  role ENUM('customer', 'owner') NOT NULL DEFAULT 'customer',
+  role ENUM('customer', 'owner', 'admin') NOT NULL DEFAULT 'customer',
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_users_email (email)
 ) ENGINE=InnoDB;
+
+ALTER TABLE users
+  MODIFY COLUMN role ENUM('customer', 'owner', 'admin') NOT NULL DEFAULT 'customer';
 
 CREATE TABLE IF NOT EXISTS hotels (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,

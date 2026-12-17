@@ -14,6 +14,7 @@ import {
   confirmBooking,
   createRoom,
   deleteRoom,
+  ownerGetHotels,
   ownerGetBookings,
   ownerGetRooms,
   ownerStats,
@@ -82,6 +83,7 @@ function StatusBadge({ status }) {
 
 export default function OwnerDashboard() {
   const [stats, setStats] = useState(null)
+  const [hotels, setHotels] = useState([])
   const [rooms, setRooms] = useState([])
   const [bookings, setBookings] = useState([])
   const [statusFilter, setStatusFilter] = useState('all')
@@ -104,13 +106,15 @@ export default function OwnerDashboard() {
       setLoading(true)
       setError('')
       try {
-        const [statsResponse, roomsResponse] = await Promise.all([
+        const [statsResponse, roomsResponse, hotelsResponse] = await Promise.all([
           ownerStats(),
           ownerGetRooms(),
+          ownerGetHotels(),
         ])
         if (!active) return
         setStats(statsResponse.data?.stats || null)
         setRooms(roomsResponse.data?.rooms || [])
+        setHotels(hotelsResponse.data?.hotels || [])
       } catch (requestError) {
         if (active) {
           setError(getErrorMessage(requestError, 'Unable to load your dashboard.'))
@@ -151,7 +155,7 @@ export default function OwnerDashboard() {
     setEditingRoom(null)
     setForm({
       ...emptyForm,
-      hotel_id: rooms[0]?.hotel_id ? String(rooms[0].hotel_id) : '',
+      hotel_id: hotels[0]?.id ? String(hotels[0].id) : '',
     })
     setRoomModalOpen(true)
   }

@@ -2,6 +2,10 @@ import { Router } from 'express'
 import { body } from 'express-validator'
 import { createAuthController } from '../controllers/authController.js'
 import { authenticate } from '../middleware/authMiddleware.js'
+import {
+  createLoginRateLimiter,
+  createRegistrationRateLimiter,
+} from '../middleware/authRateLimit.js'
 import { validateRequest } from '../middleware/validateRequest.js'
 import pool from '../config/db.js'
 
@@ -43,11 +47,22 @@ const loginValidation = [
     .withMessage('Password is required'),
 ]
 
-export function createAuthRouter(controller = createAuthController(pool)) {
-  const router = Router()
+const loginRateLimiter = createLoginRateLimiter()
+const registrationRateLimiter = createRegistrationRateLimiter()
 
-  router.post('/register', registerValidation, validateRequest, controller.register)
-  router.post('/login', loginValidation, validateRequest, controller.login)
+export function createAuthRouter(controller = createAuthController(pool), options = {}) {
+  const router = Router()
+  const loginLimiter = options.loginLimiter || loginRateLimiter
+  const registerLimiter = options.registerLimiter || registrationRateLimiter
+
+  router.post(
+    '/register',
+    registerLimiter,
+    registerValidation,
+    validateRequest,
+    controller.register,
+  )
+  router.post('/login', loginLimiter, loginValidation, validateRequest, controller.login)
   router.get('/me', authenticate, controller.me)
 
   return router

@@ -53,6 +53,7 @@ export function createHotelRouter(controller = createHotelController(pool)) {
 export function createOwnerHotelRouter(controller = createHotelController(pool)) {
   const router = Router()
   router.use(authenticate, authorizeRoles('owner'))
+  router.get('/', controller.listMine)
   router.post('/', hotelCreateValidation, validateRequest, controller.create)
   router.put('/:id', hotelUpdateValidation, validateRequest, controller.update)
   return router

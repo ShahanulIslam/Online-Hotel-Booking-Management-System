@@ -27,7 +27,12 @@ export default function Login() {
   useEffect(() => {
     if (isAuthenticated) {
       const from = location.state?.from?.pathname
-      navigate(user?.role === 'owner' ? '/owner' : (from || '/dashboard'), { replace: true })
+      const dashboardPath = user?.role === 'owner'
+        ? '/owner'
+        : user?.role === 'admin'
+          ? '/admin'
+          : (from || '/dashboard')
+      navigate(dashboardPath, { replace: true })
     }
   }, [isAuthenticated, location.state, navigate, user?.role])
 
@@ -63,7 +68,12 @@ export default function Login() {
       })
       toast.success('Welcome back!')
       const from = location.state?.from?.pathname
-      navigate(loggedInUser.role === 'owner' ? '/owner' : (from || '/dashboard'), { replace: true })
+      const dashboardPath = loggedInUser.role === 'owner'
+        ? '/owner'
+        : loggedInUser.role === 'admin'
+          ? '/admin'
+          : (from || '/dashboard')
+      navigate(dashboardPath, { replace: true })
     } catch (error) {
       const parsedError = getApiError(error)
       const detailsByField = parsedError.details.reduce((result, detail) => {
