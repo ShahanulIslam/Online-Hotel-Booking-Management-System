@@ -22,6 +22,13 @@ export const users = [
     role: 'owner',
     created_at: createdAt,
   },
+  {
+    id: 4,
+    name: 'System Administrator',
+    email: 'admin@example.com',
+    role: 'admin',
+    created_at: createdAt,
+  },
 ]
 
 export const hotels = [

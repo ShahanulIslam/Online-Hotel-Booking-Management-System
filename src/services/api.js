@@ -319,6 +319,20 @@ async function mockOwnerGetBookings(params = {}) {
   return success({ bookings: result.map(withOwnerBookingDetails) })
 }
 
+async function mockAdminGetBookings(params = {}) {
+  requireRole('admin')
+  let result = bookings
+
+  if (params.status && params.status !== 'all') {
+    if (!['pending', 'confirmed', 'cancelled'].includes(params.status)) {
+      throw mockError('VALIDATION_ERROR', 'Invalid status filter', 400)
+    }
+    result = result.filter((booking) => booking.status === params.status)
+  }
+
+  return success({ bookings: result.map(withOwnerBookingDetails) })
+}
+
 async function mockConfirmBooking(id) {
   const owner = requireRole('owner')
   const booking = bookings.find((item) => item.id === Number(id))
@@ -383,6 +397,21 @@ async function mockOwnerStats() {
       cancelled_bookings: ownedBookings.filter((item) => item.status === 'cancelled').length,
       upcoming_checkins: ownedBookings.filter((item) => item.status === 'confirmed' && new Date(`${item.check_in}T00:00:00`) >= now).length,
       monthly_revenue: monthlyRevenue,
+    },
+  })
+}
+
+async function mockAdminStats() {
+  requireRole('admin')
+  const confirmed = bookings.filter((booking) => booking.status === 'confirmed')
+
+  return success({
+    stats: {
+      total_bookings: bookings.length,
+      pending_bookings: bookings.filter((booking) => booking.status === 'pending').length,
+      confirmed_bookings: confirmed.length,
+      cancelled_bookings: bookings.filter((booking) => booking.status === 'cancelled').length,
+      confirmed_revenue: confirmed.reduce((total, booking) => total + booking.total_price, 0),
     },
   })
 }
@@ -549,6 +578,12 @@ export async function ownerGetBookings(params = {}) {
   return response.data
 }
 
+export async function adminGetBookings(params = {}) {
+  if (USE_MOCK) return mockResult(() => mockAdminGetBookings(params))
+  const response = await apiClient.get('/admin/bookings', { params })
+  return response.data
+}
+
 export async function confirmBooking(id) {
   if (USE_MOCK) return mockResult(() => mockConfirmBooking(id))
   const response = await apiClient.patch(`/owner/bookings/${id}/confirm`)
@@ -564,6 +599,12 @@ export async function rejectBooking(id) {
 export async function ownerStats() {
   if (USE_MOCK) return mockResult(() => mockOwnerStats())
   const response = await apiClient.get('/owner/stats')
+  return response.data
+}
+
+export async function adminStats() {
+  if (USE_MOCK) return mockResult(() => mockAdminStats())
+  const response = await apiClient.get('/admin/stats')
   return response.data
 }
 

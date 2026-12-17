@@ -11,6 +11,7 @@ import Login from './pages/Login.jsx'
 import Register from './pages/Register.jsx'
 import CustomerDashboard from './pages/CustomerDashboard.jsx'
 import OwnerDashboard from './pages/OwnerDashboard.jsx'
+import AdminDashboard from './pages/AdminDashboard.jsx'
 import NotFound from './pages/NotFound.jsx'
 
 function AppLayout({ children }) {
@@ -49,6 +50,14 @@ const App = () => {
             element={
               <ProtectedRoute roles={['owner']}>
                 <OwnerDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute roles={['admin']}>
+                <AdminDashboard />
               </ProtectedRoute>
             }
           />

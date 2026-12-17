@@ -18,7 +18,12 @@ export default function ProtectedRoute({ children, roles }) {
   }
 
   if (roles && !roles.includes(user?.role)) {
-    return <Navigate to={user?.role === 'owner' ? '/owner' : '/dashboard'} replace />
+    const dashboardPath = user?.role === 'owner'
+      ? '/owner'
+      : user?.role === 'admin'
+        ? '/admin'
+        : '/dashboard'
+    return <Navigate to={dashboardPath} replace />
   }
 
   return children

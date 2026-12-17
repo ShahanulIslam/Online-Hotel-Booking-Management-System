@@ -4,6 +4,7 @@ import express from 'express'
 import helmet from 'helmet'
 import morgan from 'morgan'
 import { fileURLToPath } from 'node:url'
+import { createAdminRouter } from './routes/adminRoutes.js'
 import { createAuthRouter } from './routes/authRoutes.js'
 import { createBookingRouter } from './routes/bookingRoutes.js'
 import { createHotelRouter, createOwnerHotelRouter } from './routes/hotelRoutes.js'
@@ -20,6 +21,7 @@ app.use(express.json())
 app.set('query parser', 'extended')
 
 app.use('/api/auth', createAuthRouter())
+app.use('/api/admin', createAdminRouter())
 app.use('/api/bookings', createBookingRouter())
 app.use('/api/hotels', createHotelRouter())
 app.use('/api/owner/hotels', createOwnerHotelRouter())

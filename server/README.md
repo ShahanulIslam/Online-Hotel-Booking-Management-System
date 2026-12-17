@@ -69,6 +69,20 @@ Get-Content database/schema.sql | mysql -u root -p
 
 Enter the MySQL password when prompted. The schema uses InnoDB, foreign keys, indexes, and check constraints.
 
+### Create an admin account
+
+Public registration intentionally allows only `customer` and `owner` roles. To create
+an admin, register a normal account first, then promote that account directly in
+MySQL:
+
+```sql
+UPDATE hotel_booking_db.users
+SET role = 'admin'
+WHERE email = 'admin@example.com';
+```
+
+Log out and log back in after promotion so the JWT contains the admin role.
+
 ## Start the backend
 
 Development mode with automatic restart:
@@ -119,6 +133,9 @@ GET http://localhost:5000/api/health
 | GET | `/api/owner/bookings/:id` | Owner |
 | PATCH | `/api/owner/bookings/:id/confirm` | Owner |
 | PATCH | `/api/owner/bookings/:id/reject` | Owner |
+| GET | `/api/admin/stats` | Admin |
+| GET | `/api/admin/bookings` | Admin |
+| GET | `/api/admin/bookings/:id` | Admin |
 | GET | `/api/health` | Public |
 
 Protected routes expect:
