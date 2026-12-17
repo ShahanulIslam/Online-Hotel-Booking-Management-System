@@ -5,6 +5,9 @@ import helmet from 'helmet'
 import morgan from 'morgan'
 import { fileURLToPath } from 'node:url'
 import { createAuthRouter } from './routes/authRoutes.js'
+import { createBookingRouter } from './routes/bookingRoutes.js'
+import { createHotelRouter, createOwnerHotelRouter } from './routes/hotelRoutes.js'
+import { createOwnerRoomRouter, createRoomRouter } from './routes/roomRoutes.js'
 
 const app = express()
 const port = Number(process.env.PORT) || 5000
@@ -13,8 +16,14 @@ app.use(helmet())
 app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }))
 app.use(morgan('dev'))
 app.use(express.json())
+app.set('query parser', 'extended')
 
 app.use('/api/auth', createAuthRouter())
+app.use('/api/bookings', createBookingRouter())
+app.use('/api/hotels', createHotelRouter())
+app.use('/api/owner/hotels', createOwnerHotelRouter())
+app.use('/api/rooms', createRoomRouter())
+app.use('/api/owner/rooms', createOwnerRoomRouter())
 
 app.get('/api/health', (req, res) => {
   res.status(200).json({
