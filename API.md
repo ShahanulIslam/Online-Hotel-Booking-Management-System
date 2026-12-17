@@ -28,6 +28,10 @@ All error responses use:
 
 `details` is an array and may be empty.
 
+Registered user roles are `customer` and `owner`. A visitor is an unauthenticated caller of public endpoints, not a persisted user role. Public registration accepts only `customer` and `owner`.
+
+Validation errors use `400` with `code: "VALIDATION_ERROR"`. Each field-level item in `details` has a `field` and `message`. Use `422` for a syntactically valid request that violates a business rule.
+
 ### Standard headers
 
 - `Content-Type: application/json` for JSON requests.
@@ -41,6 +45,7 @@ All error responses use:
 - `403` — authenticated, but the role or resource owner is not authorized.
 - `404` — requested resource was not found.
 - `409` — duplicate resource or booking date conflict.
+- `413` — uploaded file exceeds the allowed size.
 - `422` — request data is valid JSON but fails business validation.
 - `500` — unexpected server error.
 
@@ -280,6 +285,51 @@ All error responses use:
 }
 ```
 
+## `/api/hotels`
+
+### List hotels
+
+- **Method:** `GET`
+- **URL:** `/api/hotels`
+- **Auth:** No — visitors, customers, and owners may browse
+- **Query parameters:**
+
+| Parameter | Type | Required | Description |
+|---|---|---|---|
+| `keyword` | string | No | Partial match on hotel name or city |
+| `city` | string | No | Partial match on city |
+| `page` | integer | No | Default `1` |
+| `limit` | integer | No | Default `12`; maximum `50` |
+
+- **Success — 200:** `data.hotels` is an array of Hotel objects and `data.pagination` contains `page`, `limit`, `total`, and `total_pages`.
+- **Errors — 400:** Invalid query parameters use the standard validation error response.
+
+### Get hotel by ID
+
+- **Method:** `GET`
+- **URL:** `/api/hotels/:id`
+- **Auth:** No
+- **Request body:** None
+- **Success — 200:**
+
+```json
+{
+  "success": true,
+  "data": {
+    "hotel": {
+      "id": 1,
+      "owner_id": 2,
+      "name": "Seaside Hotel",
+      "address": "12 Ocean Road",
+      "city": "Mumbai",
+      "description": "A comfortable hotel near the beach"
+    }
+  }
+}
+```
+
+- **Error — 404:** `HOTEL_NOT_FOUND`
+
 ## `/api/rooms`
 
 ### List rooms
@@ -291,17 +341,20 @@ All error responses use:
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `keyword` | string | No | Matches room name or hotel city |
+| `keyword` | string | No | Matches room name, hotel name, or hotel city |
 | `city` | string | No | Filters by exact or partial hotel city |
 | `minPrice` | number | No | Minimum price per night |
 | `maxPrice` | number | No | Maximum price per night |
 | `capacity` | integer | No | Minimum room capacity |
-| `facilities` | string | No | Comma-separated values: `wifi`, `ac`, `breakfast` |
+| `hotel_id` | integer | No | Restrict results to one hotel |
+| `facilities` | string or array | No | Comma-separated or repeated values; each value must be present on the room. Common values include `wifi`, `ac`, `breakfast`, `tv`, and `balcony`. |
 | `check_in` | date `YYYY-MM-DD` | No | Used to exclude rooms with confirmed overlap |
 | `check_out` | date `YYYY-MM-DD` | No | Used to exclude rooms with confirmed overlap |
 | `page` | integer | No | Default `1` |
 | `limit` | integer | No | Default `12`; maximum `50` |
 | `sort` | string | No | `price_asc`, `price_desc`, or `recommended` |
+
+`check_in` and `check_out` must be supplied together, and check-out must be after check-in. `capacity` is the minimum room capacity. Rooms with `is_available: false` are not listed. When dates are provided, rooms with a confirmed booking overlap are also excluded. `recommended` uses the default newest-first ordering.
 
 - **Success — 200:**
 
@@ -419,7 +472,9 @@ All error responses use:
 }
 ```
 
-If uploaded with field `image`, send `multipart/form-data` and include the fields above. The backend stores the Cloudinary secure URL in `image_url`.
+If uploaded with field `image`, send `multipart/form-data` and include the fields above. The frontend encodes `facilities` as a JSON string (for example `["wifi","tv"]`) in multipart requests; scalar values are sent as strings. Accepted images are JPEG, PNG, or WebP up to 5 MB. The backend stores the Cloudinary secure URL in `image_url`.
+
+Room validation: `name` is 2–120 characters, `type` is 2–60 characters, `price_per_night` must be greater than zero, `capacity` must be 1–50, and `facilities` must be an array of at most 30 facility-name strings.
 
 - **Success — 201:**
 
@@ -486,7 +541,7 @@ If uploaded with field `image`, send `multipart/form-data` and include the field
 }
 ```
 
-All fields are optional on update, but at least one field must be supplied.
+All fields are optional on update, but at least one field or an `image` file must be supplied. Multipart `facilities` uses the JSON-string encoding described above.
 
 - **Success — 200:**
 
@@ -570,7 +625,7 @@ All fields are optional on update, but at least one field must be supplied.
 }
 ```
 
-The server validates the room, dates, and capacity. It calculates nights and `total_price` from the room's database price. The booking is created with status `pending`.
+The server validates the room and dates. It calculates nights and `total_price` from the room's database price. The booking is created with status `pending`. Guest count is not part of this request; use the rooms endpoint's `capacity` filter to find rooms for the desired party size.
 
 - **Success — 201:**
 
@@ -719,7 +774,19 @@ AND existing.check_out > new.check_in
       "check_out": "2026-06-13",
       "total_price": 10500,
       "status": "cancelled",
-      "created_at": "2026-01-10T09:30:00.000Z"
+      "created_at": "2026-01-10T09:30:00.000Z",
+      "room": {
+        "id": 1,
+        "name": "Ocean View Room",
+        "type": "deluxe",
+        "price_per_night": 3500,
+        "image_url": "https://example.com/room.jpg",
+        "hotel": {
+          "id": 1,
+          "name": "Seaside Hotel",
+          "city": "Mumbai"
+        }
+      }
     }
   }
 }
@@ -1024,6 +1091,8 @@ Before changing status to `confirmed`, the server reruns the overlap check insid
 - **Auth:** Yes — owner of the booking's room hotel
 - **Request body:** None
 - **Success — 200:**
+
+Rejecting a booking changes its status to `cancelled`; `rejected` is not a separate booking status.
 
 ```json
 {
