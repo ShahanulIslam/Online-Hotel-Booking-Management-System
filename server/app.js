@@ -3,6 +3,8 @@ import cors from 'cors'
 import express from 'express'
 import helmet from 'helmet'
 import morgan from 'morgan'
+import { fileURLToPath } from 'node:url'
+import { createAuthRouter } from './routes/authRoutes.js'
 
 const app = express()
 const port = Number(process.env.PORT) || 5000
@@ -11,6 +13,8 @@ app.use(helmet())
 app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }))
 app.use(morgan('dev'))
 app.use(express.json())
+
+app.use('/api/auth', createAuthRouter())
 
 app.get('/api/health', (req, res) => {
   res.status(200).json({
@@ -33,7 +37,7 @@ app.use((req, res) => {
   })
 })
 
-app.use((error, req, res, next) => {
+app.use((error, req, res, _next) => {
   const status = error.statusCode || error.status || 500
   const isServerError = status >= 500
 
@@ -47,6 +51,10 @@ app.use((error, req, res, next) => {
   })
 })
 
-app.listen(port, () => {
-  console.log(`Hotel Booking API listening on port ${port}`)
-})
+export default app
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  app.listen(port, () => {
+    console.log(`Hotel Booking API listening on port ${port}`)
+  })
+}
