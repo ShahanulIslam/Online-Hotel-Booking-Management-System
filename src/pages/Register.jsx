@@ -46,7 +46,13 @@ export default function Register() {
     const errors = {}
     if (form.name.trim().length < 2) errors.name = 'Name must be at least 2 characters'
     if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) errors.email = 'Enter a valid email address'
-    if (form.password.length < 6) errors.password = 'Password must be at least 6 characters'
+    if (form.password.length < 8) {
+      errors.password = 'Password must be at least 8 characters'
+    } else if (!/[A-Za-z]/.test(form.password) || !/[0-9]/.test(form.password)) {
+      errors.password = 'Password must contain a letter and a number'
+    } else if (form.password.length > 72) {
+      errors.password = 'Password must be 72 characters or fewer'
+    }
     if (form.confirmPassword !== form.password) errors.confirmPassword = 'Passwords do not match'
     if (!['customer', 'owner'].includes(form.role)) errors.role = 'Select a valid role'
     setFieldErrors(errors)
@@ -140,7 +146,7 @@ export default function Register() {
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label htmlFor="register-password" className="mb-1.5 block text-sm font-semibold text-slate-700">Password</label>
-                <input id="register-password" name="password" type="password" autoComplete="new-password" value={form.password} onChange={handleChange} aria-invalid={Boolean(fieldErrors.password)} className={inputClass} placeholder="Minimum 6 characters" />
+                <input id="register-password" name="password" type="password" autoComplete="new-password" value={form.password} onChange={handleChange} aria-invalid={Boolean(fieldErrors.password)} className={inputClass} placeholder="Minimum 8 characters" />
                 {fieldErrors.password && <p className="mt-1.5 text-sm text-red-600">{fieldErrors.password}</p>}
               </div>
               <div>

@@ -1,5 +1,10 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
-import { getMe, login as apiLogin, register as apiRegister } from '../services/api.js'
+import {
+  AUTH_UNAUTHORIZED_EVENT,
+  getMe,
+  login as apiLogin,
+  register as apiRegister,
+} from '../services/api.js'
 
 const AuthContext = createContext(null)
 
@@ -42,6 +47,17 @@ export function AuthProvider({ children }) {
     return () => {
       active = false
     }
+  }, [token])
+
+  useEffect(() => {
+    function handleUnauthorized() {
+      setToken(null)
+      setUser(null)
+      setLoading(false)
+    }
+
+    window.addEventListener(AUTH_UNAUTHORIZED_EVENT, handleUnauthorized)
+    return () => window.removeEventListener(AUTH_UNAUTHORIZED_EVENT, handleUnauthorized)
   }, [])
 
   async function login(credentials) {

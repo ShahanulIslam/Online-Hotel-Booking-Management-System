@@ -13,6 +13,7 @@ import {
 const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
 const NETWORK_DELAY = 500
+export const AUTH_UNAUTHORIZED_EVENT = 'auth:unauthorized'
 
 const apiClient = axios.create({
   baseURL: API_URL,
@@ -28,6 +29,12 @@ apiClient.interceptors.request.use((config) => {
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
+    if (error.response?.status === 401) {
+      localStorage.removeItem('token')
+      localStorage.removeItem('mockUser')
+      window.dispatchEvent(new Event(AUTH_UNAUTHORIZED_EVENT))
+    }
+
     if (error.response?.data) {
       return Promise.reject(error.response.data)
     }
@@ -389,7 +396,17 @@ async function mockOwnerGetRooms(params = {}) {
     if (!hotel) throw mockError('FORBIDDEN', 'You do not own this hotel', 403)
     result = result.filter((room) => room.hotel_id === hotelId)
   }
+
   return success({ rooms: result.map((room) => ({ ...room })) })
+}
+
+async function mockOwnerGetHotels() {
+  const owner = requireRole('owner')
+  return success({
+    hotels: hotels
+      .filter((hotel) => hotel.owner_id === owner.id)
+      .map((hotel) => ({ ...hotel })),
+  })
 }
 
 async function mockCreateRoom(payload) {
@@ -553,6 +570,12 @@ export async function ownerStats() {
 export async function ownerGetRooms(params = {}) {
   if (USE_MOCK) return mockResult(() => mockOwnerGetRooms(params))
   const response = await apiClient.get('/owner/rooms', { params })
+  return response.data
+}
+
+export async function ownerGetHotels() {
+  if (USE_MOCK) return mockResult(() => mockOwnerGetHotels())
+  const response = await apiClient.get('/owner/hotels')
   return response.data
 }
 
