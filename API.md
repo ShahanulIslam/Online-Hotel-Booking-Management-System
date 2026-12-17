@@ -625,7 +625,7 @@ All fields are optional on update, but at least one field or an `image` file mus
 }
 ```
 
-The server validates the room and dates. It calculates nights and `total_price` from the room's database price. The booking is created with status `pending`. Guest count is not part of this request; use the rooms endpoint's `capacity` filter to find rooms for the desired party size.
+`check_in` and `check_out` must be valid `YYYY-MM-DD` dates, check-in cannot be in the past, and check-out must be later than check-in. The server calculates nights and `total_price` from the room's database price; any client-supplied total is ignored. The booking is created with status `pending`. Guest count is not part of this request; use the rooms endpoint's `capacity` filter to find rooms for the desired party size.
 
 - **Success — 201:**
 
@@ -694,12 +694,14 @@ The server validates the room and dates. It calculates nights and `total_price` 
 }
 ```
 
-Overlap check is performed inside a database transaction and uses:
+Overlap checks run inside a transaction after locking the room row with `SELECT ... FOR UPDATE`. Only existing `confirmed` bookings block a new request; overlapping `pending` bookings are allowed. The overlap condition is:
 
 ```sql
 existing.check_in < new.check_out
 AND existing.check_out > new.check_in
 ```
+
+The same confirmed-booking rule is used by room date searches. A pending booking must be checked again for overlap before it is confirmed.
 
 ### Get customer's bookings
 
@@ -753,6 +755,15 @@ AND existing.check_out > new.check_in
   }
 }
 ```
+
+### Get booking by ID
+
+- **Method:** `GET`
+- **URL:** `/api/bookings/:id`
+- **Auth:** Yes — customer who owns the booking
+- **Request body:** None
+- **Success — 200:** Returns `data.booking` in the same shape as a booking in `GET /api/bookings/my`.
+- **Error — 404:** `BOOKING_NOT_FOUND` is returned if the booking does not exist or belongs to another customer.
 
 ### Cancel booking
 
